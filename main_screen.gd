@@ -22,6 +22,16 @@ var text_tween : Tween
 var max_hearts = 3
 var current_hearts = 3
 
+# --- ACHIEVEMENT TRACKING (per level run) ---
+var level_lost_heart: bool = false
+var level_guessed_or_rushed: bool = false
+var level_answer_times: Array[float] = []
+
+# --- BOSS MULTI-HEART ENCOUNTER STATE ---
+var current_enemy_max_hearts: int = 1
+var current_enemy_hearts: int = 1
+var current_question_index: int = 0
+
 # This function acts as our Decision Tree Classifier.
 # It takes the telemetry data and predicts the student's reading profile.
 func classify_learner_behavior(time_seconds: float, is_correct: bool, current_focus: int) -> String:
@@ -127,18 +137,33 @@ func load_database():
 func start_level(mod_id: int):
 	current_chunk_index = 0
 	current_hearts = max_hearts # Reset hearts at the start of a level
+	level_lost_heart = false
+	level_guessed_or_rushed = false
+	level_answer_times.clear()
 	current_level_chunks = []
 	update_hearts_ui()
 	
-	# BACKGROUND SWITCHING LOGIC
-	# Change '$BackgroundTextureRect' to match the actual node path of your background in the scene tree
+	# BACKGROUND SWITCHING LOGIC (themed per level, auto-fit to 720x510 SubViewport)
+	var level_backgrounds = {
+		1: "res://Backgrounds/levels/level1_whispering_woods.png",
+		2: "res://Backgrounds/levels/level2_crystal_caves.png",
+		3: "res://Backgrounds/levels/level3_volcano_heart.jpg"
+	}
 	var bg_node = %Sprite2D
-	if bg_node:
-		if mod_id == 2:
-			bg_node.texture = load("res://Backgrounds/Nature Landscapes Free Pixel Art/nature_5/orig.png")
-			bg_node.scale = Vector2(1.5, 1.5)
-		elif mod_id == 3:
-			bg_node.texture = load("res://Backgrounds/PNG/1/terrace.png")
+	if bg_node and level_backgrounds.has(mod_id):
+		var tex: Texture2D = load(level_backgrounds[mod_id])
+		if tex:
+			bg_node.texture = tex
+			bg_node.position = Vector2.ZERO
+			var tex_size := tex.get_size()
+			if tex_size.x > 0 and tex_size.y > 0:
+				bg_node.scale = Vector2(720.0 / tex_size.x, 510.0 / tex_size.y)
+			var parallax_layer = bg_node.get_parent()
+			if parallax_layer is ParallaxLayer:
+				parallax_layer.motion_mirroring = Vector2(720.0, 0.0)
+
+	# Apply level-matched Storybook RPG UI theme
+	UIThemeHelper.apply_gameplay_theme(self, mod_id)
 	
 	for level in database:
 		if level["module_id"] == mod_id:
@@ -154,12 +179,9 @@ func start_level(mod_id: int):
 	
 func update_story_display():
 	if current_chunk_index < current_level_chunks.size():
+		UIThemeHelper.update_progress_hud(self, current_module_id, current_chunk_index, current_level_chunks.size())
 		var current_chunk = current_level_chunks[current_chunk_index]
 		story_text.text = current_chunk["text"]
-		
-		# UNLOCK: Novice Reader on the very first chunk/level start
-		if current_chunk_index == 0:
-			BadgeManager.unlock_badge("BadgeNoviceReader")
 		
 		%ContinueReadingButton.show() 
 		
@@ -177,12 +199,21 @@ func update_story_display():
 		# Tell the Teacher Dashboard this level is finished
 		ReadoSync.record_level_complete(current_module_id, current_hearts)
 		
-		# UNLOCK: Boss Slayer upon defeating the final anomaly
-		BadgeManager.unlock_badge("BadgeBossSlayer")
+		# ACHIEVEMENT 2: The Untouchable (finished a stage without losing any heart)
+		if not level_lost_heart:
+			BadgeManager.unlock_badge(BadgeManager.BADGES.UNTOUCHABLE)
+			# ACHIEVEMENT 1: Best of Them All (perfect score without guessing/rushing or losing a heart)
+			if not level_guessed_or_rushed:
+				BadgeManager.unlock_badge(BadgeManager.BADGES.BEST_OF_THEM_ALL)
 		
-		# UNLOCK: Flawless Victory if hearts never dropped from max
-		if current_hearts == max_hearts:
-			BadgeManager.unlock_badge("BadgeFlawlessVictory")
+		# ACHIEVEMENT 3: The Strategist (took time reading carefully across all 3 levels)
+		if level_answer_times.size() > 0:
+			var sum_t := 0.0
+			for t in level_answer_times:
+				sum_t += t
+			var avg_t := sum_t / level_answer_times.size()
+			if avg_t >= 5.0 and not level_guessed_or_rushed:
+				BadgeManager.record_careful_level(current_module_id)
 		
 		await get_tree().create_timer(3.0).timeout
 		get_tree().change_scene_to_file("res://level_select_screen.tscn")
@@ -190,6 +221,9 @@ func update_story_display():
 func restart_level_loop():
 	current_hearts = max_hearts
 	current_chunk_index = 0
+	level_lost_heart = false
+	level_guessed_or_rushed = false
+	level_answer_times.clear()
 	update_hearts_ui()
 	
 	# Reset the Mage animation
@@ -199,6 +233,28 @@ func restart_level_loop():
 	update_story_display()
 
 # --- ENCOUNTER LOGIC ---
+func _get_chunk_questions(chunk: Dictionary) -> Array:
+	var list: Array = [
+		{
+			"question": chunk["question"],
+			"options": chunk["options"],
+			"correct_answer": chunk["correct_answer"],
+			"simplified_text": chunk.get("simplified_text", "Look closely at the context clues!")
+		}
+	]
+	if chunk.has("extra_questions") and chunk["extra_questions"] is Array:
+		for extra in chunk["extra_questions"]:
+			list.append(extra)
+	return list
+
+
+func _get_active_question() -> Dictionary:
+	var chunk: Dictionary = current_level_chunks[current_chunk_index]
+	var questions := _get_chunk_questions(chunk)
+	var idx := clampi(current_question_index, 0, questions.size() - 1)
+	return questions[idx]
+
+
 func _on_continue_reading_button_pressed():
 	if story_text.visible_ratio < 1.0:
 		if text_tween:
@@ -206,7 +262,16 @@ func _on_continue_reading_button_pressed():
 		story_text.visible_ratio = 1.0
 	else:
 		%ContinueReadingButton.hide()
-		mage_node.force_encounter()
+		var enemy_id := ""
+		current_enemy_max_hearts = 1
+		current_enemy_hearts = 1
+		current_question_index = 0
+		if current_chunk_index < current_level_chunks.size():
+			var chunk: Dictionary = current_level_chunks[current_chunk_index]
+			enemy_id = str(chunk.get("enemy", ""))
+			current_enemy_max_hearts = max(1, int(chunk.get("hearts", 1)))
+			current_enemy_hearts = current_enemy_max_hearts
+		mage_node.force_encounter(enemy_id, current_enemy_max_hearts)
 
 func _on_mage_encounter_started() -> void:
 	if text_tween:
@@ -219,15 +284,20 @@ func show_question_ui():
 		return
 		
 	%TryAgainButton.hide()
-	var current_chunk = current_level_chunks[current_chunk_index]
-	story_text.text = "ENCOUNTER!\n\n" + current_chunk["question"]
+	var active_q := _get_active_question()
+	if current_enemy_max_hearts > 1:
+		story_text.text = "BOSS ENCOUNTER! (Hit %d / %d)\n\n%s" % [current_question_index + 1, current_enemy_max_hearts, active_q["question"]]
+	else:
+		story_text.text = "ENCOUNTER!\n\n" + active_q["question"]
 	
 	var buttons = button_container.get_children()
-	var options = current_chunk["options"]
+	var options = active_q["options"]
 	
+	var letters := ["A. ", "B. ", "C. ", "D. "]
 	for i in range(buttons.size()):
 		if i < options.size():
-			buttons[i].text = options[i]
+			var prefix: String = letters[i] if i < letters.size() else ""
+			buttons[i].text = prefix + str(options[i])
 			buttons[i].show()
 		else:
 			buttons[i].hide() 
@@ -238,20 +308,39 @@ func show_question_ui():
 func _on_answer_button_pressed(button_index: int) -> void:
 	button_container.hide()
 	var current_chunk = current_level_chunks[current_chunk_index]
+	var active_q := _get_active_question()
 	
 	var current_time = Time.get_ticks_msec()
 	var time_taken_seconds = (current_time - question_start_time) / 1000.0
-	var is_correct = (button_index == current_chunk["correct_answer"])
+	var is_correct = (button_index == active_q["correct_answer"])
 	
 	var learner_profile = ml_engine.classify_learner_behavior(time_taken_seconds, is_correct, current_hearts)
+	level_answer_times.append(time_taken_seconds)
+	if learner_profile == "Lucky_Guesser" or learner_profile == "Rushing":
+		level_guessed_or_rushed = true
+	if not is_correct:
+		level_lost_heart = true
 	save_local_telemetry(learner_profile, time_taken_seconds, is_correct, current_hearts)
 	# Send this answer to the Teacher Dashboard (saved on the phone first if offline)
-	ReadoSync.record_answer(current_module_id, current_chunk_index, current_chunk["question"], is_correct, time_taken_seconds, learner_profile, current_hearts)
+	ReadoSync.record_answer(current_module_id, current_chunk_index, active_q["question"], is_correct, time_taken_seconds, learner_profile, current_hearts)
 	
 	if is_correct:
+		UIThemeHelper.show_encouragement(self, true)
+		current_enemy_hearts = max(0, current_enemy_hearts - 1)
+		mage_node.set_pending_hit_result(current_enemy_hearts, current_enemy_max_hearts)
 		correct_answer_selected.emit()
 		
-		# Optional: Heal 1 heart when they get it right, capped at max_hearts
+		if current_enemy_hearts > 0:
+			# Multi-heart boss took a hit — let the spell land, then ask the next question!
+			current_question_index += 1
+			story_text.text = "Direct hit! The boss lost a heart (%d left)! Prepare your next spell..." % current_enemy_hearts
+			story_text.visible_ratio = 1.0
+			await get_tree().create_timer(0.95).timeout
+			if current_hearts > 0 and current_enemy_hearts > 0:
+				show_question_ui()
+			return
+		
+		# Boss / mob defeated! Heal 1 player heart (capped at max_hearts) and continue story
 		current_hearts = min(current_hearts + 1, max_hearts)
 		update_hearts_ui()
 		
@@ -259,6 +348,7 @@ func _on_answer_button_pressed(button_index: int) -> void:
 		update_story_display() 
 		
 	else:
+		UIThemeHelper.show_encouragement(self, false)
 		wrong_answer_selected.emit()
 		
 		# Take damage!
@@ -292,7 +382,7 @@ func _on_answer_button_pressed(button_index: int) -> void:
 			
 		# 2. STRUGGLING INTERVENTION: Instant Hint Reveal
 		elif learner_profile == "Struggling":
-			var hint = current_chunk.get("simplified_text", "Look closely at the context clues!")
+			var hint = active_q.get("simplified_text", current_chunk.get("simplified_text", "Look closely at the context clues!"))
 			story_text.text = "Let's simplify this concept:\n\n" + hint
 			story_text.visible_ratio = 1.0 
 			%TryAgainButton.show()
