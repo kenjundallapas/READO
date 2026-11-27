@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#2563eb">
   <meta name="description" content="ReaDo Teacher Dashboard - monitor Grade 4 reading comprehension progress from the ReaDo game.">
   <title>ReaDo Teacher Dashboard</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232563eb'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='36' fill='white'>R</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
@@ -15,14 +15,14 @@
 
   <!-- ============ 1. SETUP (first time only) ============ -->
   <section id="view-setup" class="center-view" hidden>
-    <button class="icon-btn floating-theme" data-action="theme" title="Dark mode">🌙</button>
+    <button class="icon-btn floating-theme" data-action="theme" title="Dark mode" aria-label="Toggle dark mode"></button>
     <div class="brand-big">Rea<span>Do</span></div>
     <p class="muted center tagline">Teacher Dashboard for Grade 4 Reading</p>
 
     <div class="card narrow">
-      <h2>👋 Welcome!</h2>
+      <h2>Welcome</h2>
       <p class="muted">Want to look around first? Open the demo with sample learners. Nothing is saved.</p>
-      <button class="btn btn-primary btn-block btn-lg" data-action="start-demo">▶ Try the demo</button>
+      <button class="btn btn-primary btn-block btn-lg" data-action="start-demo">Try the demo</button>
 
       <div class="divider"><span>or connect your class database</span></div>
 
@@ -30,19 +30,19 @@
         <label>Supabase Project URL
           <input name="url" type="url" inputmode="url" placeholder="https://abcd1234.supabase.co" required>
         </label>
-        <label>Supabase anon public key
-          <textarea name="key" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." required></textarea>
+        <label>Supabase Publishable / anon key
+          <textarea name="key" rows="3" placeholder="sb_publishable_... or eyJhbGciOi..." required></textarea>
         </label>
         <p class="form-msg form-error" id="setup-error" hidden></p>
-        <button class="btn btn-block" type="submit">🔌 Connect database</button>
-        <p class="hint">Don't have a database yet? Follow <b>README.md</b> (about 10 minutes, free).</p>
+        <button class="btn btn-block" type="submit">Connect database</button>
+        <p class="hint">Need a database? Follow <b>README.md</b> (about 10 minutes, free).</p>
       </form>
     </div>
   </section>
 
   <!-- ============ 2. SIGN IN / CREATE ACCOUNT ============ -->
   <section id="view-auth" class="center-view" hidden>
-    <button class="icon-btn floating-theme" data-action="theme" title="Dark mode">🌙</button>
+    <button class="icon-btn floating-theme" data-action="theme" title="Dark mode" aria-label="Toggle dark mode"></button>
     <div class="brand-big">Rea<span>Do</span></div>
     <p class="muted center tagline">Teacher Dashboard for Grade 4 Reading</p>
 
@@ -67,7 +67,7 @@
       </form>
       <div class="auth-links">
         <button class="link" data-action="start-demo">Try the demo instead</button>
-        <span class="muted">·</span>
+        <span class="muted">&middot;</span>
         <button class="link" data-action="db-reset">Change database</button>
       </div>
     </div>
@@ -76,7 +76,7 @@
   <!-- ============ 3. DASHBOARD ============ -->
   <section id="view-main" hidden>
     <div id="demo-banner" class="demo-banner" hidden>
-      🎮 <b>Demo mode</b> - sample learners only, nothing is saved.
+      <b>Demo mode</b> &mdash; sample learners only, nothing is saved.
       <button class="link" data-action="exit-demo">Exit demo</button>
     </div>
 
@@ -87,17 +87,31 @@
         <select id="class-select" aria-label="Choose a class"></select>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" data-action="refresh" title="Check for new answers"><span class="refresh-ico">⟳</span></button>
-        <button class="icon-btn" data-action="theme" title="Dark mode">🌙</button>
-        <button class="icon-btn" data-action="help" data-topic="guide" title="How to use this dashboard">?</button>
+        <button class="icon-btn" data-action="refresh" title="Check for new answers" aria-label="Refresh">
+          <svg class="ico refresh-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <button class="icon-btn" data-action="theme" title="Dark mode" aria-label="Toggle dark mode"></button>
+        <button class="icon-btn" data-action="help" data-topic="guide" title="How to use this dashboard" aria-label="Help">?</button>
       </div>
     </header>
 
     <nav class="tabs" id="tabs" aria-label="Sections">
-      <button class="tab active" data-action="tab" data-tab="overview"><span class="tab-ico">🏠</span><span class="tab-lbl">Overview</span></button>
-      <button class="tab" data-action="tab" data-tab="students"><span class="tab-ico">👧</span><span class="tab-lbl">Learners</span></button>
-      <button class="tab" data-action="tab" data-tab="questions"><span class="tab-ico">📝</span><span class="tab-lbl">Questions</span></button>
-      <button class="tab" data-action="tab" data-tab="classes"><span class="tab-ico">🏫</span><span class="tab-lbl">Classes</span></button>
+      <button class="tab active" data-action="tab" data-tab="overview">
+        <svg class="ico tab-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span class="tab-lbl">Overview</span>
+      </button>
+      <button class="tab" data-action="tab" data-tab="students">
+        <svg class="ico tab-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="tab-lbl">Learners</span>
+      </button>
+      <button class="tab" data-action="tab" data-tab="questions">
+        <svg class="ico tab-ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="tab-lbl">Questions</span>
+      </button>
+      <button class="tab" data-action="tab" data-tab="classes">
+        <svg class="ico tab-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span class="tab-lbl">Classes</span>
+      </button>
     </nav>
 
     <main class="content">
@@ -111,7 +125,7 @@
   <!-- ============ POP-UP WINDOW ============ -->
   <div id="modal" class="modal-backdrop" hidden>
     <div class="modal-sheet" role="dialog" aria-modal="true">
-      <button class="modal-x" data-action="close-modal" aria-label="Close">✕</button>
+      <button class="modal-x" data-action="close-modal" aria-label="Close">&times;</button>
       <div id="modal-body"></div>
     </div>
   </div>
