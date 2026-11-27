@@ -75,6 +75,11 @@ func _ready():
 	print("Global selected_module_id is: ", Global.selected_module_id)
 	
 	button_container.hide()
+	# Connect each answer button ONCE (connecting again on every question stacked
+	# duplicate listeners, so one tap could count as several answers).
+	var answer_buttons = button_container.get_children()
+	for i in range(answer_buttons.size()):
+		answer_buttons[i].pressed.connect(_on_answer_button_pressed.bind(i))
 	%TryAgainButton.hide()
 	%ContinueReadingButton.hide() 
 	%PauseOverlay.hide()
@@ -169,6 +174,9 @@ func update_story_display():
 		story_text.text = "Level Complete! The Anomaly has been defeated."
 		%ContinueReadingButton.hide()
 		
+		# Tell the Teacher Dashboard this level is finished
+		ReadoSync.record_level_complete(current_module_id, current_hearts)
+		
 		# UNLOCK: Boss Slayer upon defeating the final anomaly
 		BadgeManager.unlock_badge("BadgeBossSlayer")
 		
@@ -221,11 +229,6 @@ func show_question_ui():
 		if i < options.size():
 			buttons[i].text = options[i]
 			buttons[i].show()
-			
-			if buttons[i].pressed.is_connected(_on_answer_button_pressed):
-				buttons[i].pressed.disconnect(_on_answer_button_pressed)
-				
-			buttons[i].pressed.connect(_on_answer_button_pressed.bind(i))
 		else:
 			buttons[i].hide() 
 			
@@ -242,6 +245,8 @@ func _on_answer_button_pressed(button_index: int) -> void:
 	
 	var learner_profile = ml_engine.classify_learner_behavior(time_taken_seconds, is_correct, current_hearts)
 	save_local_telemetry(learner_profile, time_taken_seconds, is_correct, current_hearts)
+	# Send this answer to the Teacher Dashboard (saved on the phone first if offline)
+	ReadoSync.record_answer(current_module_id, current_chunk_index, current_chunk["question"], is_correct, time_taken_seconds, learner_profile, current_hearts)
 	
 	if is_correct:
 		correct_answer_selected.emit()
@@ -262,6 +267,7 @@ func _on_answer_button_pressed(button_index: int) -> void:
 		
 		# DEATH CHECK FIRST
 		if current_hearts <= 0:
+			ReadoSync.record_level_failed(current_module_id)
 			%TryAgainButton.hide()
 			story_text.text = "You have lost all your Hearts! The Anomaly overwhelmed you.\n\nRestarting the level..."
 			await get_tree().create_timer(3.0).timeout
