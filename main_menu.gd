@@ -1,6 +1,8 @@
 extends Control
 
 func _ready() -> void:
+	# Apply clean high-contrast Storybook RPG styling to Main Menu buttons
+	UIThemeHelper.apply_main_menu_theme(self)
 	# First launch: ask the learner for their name and class code (for the Teacher Dashboard)
 	if not ReadoSync.has_profile():
 		ReadoSync.open_profile_setup(self)

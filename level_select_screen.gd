@@ -1,5 +1,8 @@
 extends Control
 
+func _ready() -> void:
+	UIThemeHelper.apply_level_select_theme(self)
+
 func _on_level_1_button_pressed():
 	Global.selected_module_id = 1
 	get_tree().change_scene_to_file("res://main_screen.tscn")
