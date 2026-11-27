@@ -11,6 +11,27 @@
   const $ = function (sel, root) { return (root || document).querySelector(sel); };
   const $$ = function (sel, root) { return Array.from((root || document).querySelectorAll(sel)); };
 
+  // Minimalist SVG line icons (no emojis)
+  const ICONS = {
+    moon: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    sun: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>',
+    users: '<svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    calendar: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    target: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>',
+    alert: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>',
+    search: '<svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>',
+    copy: '<svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    download: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    plus: '<svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+    trash: '<svg class="ico" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+    check: '<svg class="ico ico-good" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+    x: '<svg class="ico ico-bad" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    clock: '<svg class="ico ico-muted" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    play: '<svg class="ico ico-primary" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+    logout: '<svg class="ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>'
+  };
+  function ico(name) { return ICONS[name] || ''; }
+
   const state = {
     source: null,
     user: null,
@@ -76,7 +97,7 @@
   function hideMsg(sel) { $(sel).hidden = true; }
   function setBusy(btn, busy, label) {
     if (!btn) return;
-    if (busy) { btn.dataset.label = btn.textContent; btn.textContent = label || 'Please wait…'; btn.disabled = true; }
+    if (busy) { btn.dataset.label = btn.textContent; btn.textContent = label || 'Please wait...'; btn.disabled = true; }
     else { if (btn.dataset.label) btn.textContent = btn.dataset.label; btn.disabled = false; }
   }
   function show(view) {
@@ -91,8 +112,8 @@
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('reado-theme', theme);
     $$('[data-action="theme"]').forEach(function (b) {
-      b.textContent = theme === 'dark' ? '☀️' : '🌙';
-      b.title = theme === 'dark' ? 'Light mode' : 'Dark mode';
+      b.innerHTML = theme === 'dark' ? ico('sun') : ico('moon');
+      b.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
     });
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', theme === 'dark' ? '#1e293b' : '#2563eb');
@@ -170,7 +191,7 @@
     const code = state.code;
     state.loading = true;
     spin(true);
-    if (!state.lastUpdated && !silent) $('#tab-overview').innerHTML = '<div class="loading">Loading your class…</div>';
+    if (!state.lastUpdated && !silent) $('#tab-overview').innerHTML = '<div class="loading">Loading your class...</div>';
     try {
       const rows = await state.source.getAttempts(code);
       if (code === state.code) {
@@ -178,14 +199,14 @@
         state.data = A.analyze(rows);
         state.lastUpdated = new Date();
         renderAll();
-        if (manual) toast('Up to date ✓');
+        if (manual) toast('Dashboard updated.');
       }
     } catch (err) {
       if (!silent) toast(err.message, 'error');
     } finally {
       state.loading = false;
       spin(false);
-      if (code !== state.code) loadData(); // teacher switched class while loading
+      if (code !== state.code) loadData();
     }
   }
 
@@ -269,7 +290,7 @@
   async function submitSetup(f) {
     const btn = f.querySelector('button[type="submit"]');
     hideMsg('#setup-error');
-    setBusy(btn, true, 'Checking…');
+    setBusy(btn, true, 'Checking...');
     try {
       await D.testConnection(f.url.value, f.key.value);
       D.saveDbSettings(f.url.value, f.key.value);
@@ -288,7 +309,7 @@
     const name = f.name.value.trim();
     hideMsg('#auth-error');
     hideMsg('#auth-ok');
-    setBusy(btn, true, state.authTab === 'signup' ? 'Creating account…' : 'Signing in…');
+    setBusy(btn, true, state.authTab === 'signup' ? 'Creating account...' : 'Signing in...');
     try {
       if (state.authTab === 'signup') {
         if (!name) throw new Error('Please type your name.');
@@ -296,7 +317,7 @@
         if (res.needsConfirm) {
           setBusy(btn, false);
           setAuthTab('signin');
-          showMsg('#auth-ok', '✅ Account created! Open your email, tap the confirmation link, then come back here and sign in.');
+          showMsg('#auth-ok', 'Account created. Open your email, click the confirmation link, then return here and sign in.');
           return;
         }
         await enterApp(res.user);
@@ -313,7 +334,7 @@
 
   function resetDb() {
     const s = D.getDbSettings();
-    if (s && s.fromFile) { toast('The database is set in js/config.js. Edit that file to change it.'); return; }
+    if (s && s.fromFile) { toast('The database is configured in js/config.js. Edit that file to change it.'); return; }
     D.clearDbSettings();
     localStorage.removeItem('reado-demo');
     location.reload();
@@ -336,30 +357,39 @@
   // ------------------------------------------------------------------
   //  Shared pieces of HTML
   // ------------------------------------------------------------------
-  function avatar(s, size) { return '<span class="avatar av-' + size + '" style="background:' + s.bg + '" aria-hidden="true">' + s.avatar + '</span>'; }
-  function statusChip(st) { const m = A.STATUS[st]; return '<span class="chip chip-' + m.cls + '">' + m.icon + ' ' + m.label + '</span>'; }
-  function profileChip(p) { const m = A.PROFILES[p]; return m ? '<span class="pchip" style="--c:' + m.color + '">' + m.emoji + ' ' + esc(m.label) + '</span>' : ''; }
+  function avatar(s, size) {
+    return '<span class="avatar av-' + size + '" style="background:' + s.bg + ';color:' + s.fg + '" aria-hidden="true">' + esc(s.initials) + '</span>';
+  }
+  function statusDot(color) { return '<span class="dot" style="background:' + color + '"></span>'; }
+  function statusChip(st) {
+    const m = A.STATUS[st];
+    return '<span class="chip chip-' + m.cls + '">' + statusDot(m.color) + ' ' + m.label + '</span>';
+  }
+  function profileChip(p) {
+    const m = A.PROFILES[p];
+    return m ? '<span class="pchip" style="--c:' + m.color + '">' + statusDot(m.color) + ' ' + esc(m.label) + '</span>' : '';
+  }
   function helpBtn(topic) { return '<button class="help-dot" data-action="help" data-topic="' + topic + '" title="What does this mean?" aria-label="What does this mean?">?</button>'; }
   function codeChip(code) {
     return '<div class="code-chip"><div><div class="lbl">Class code</div><div class="code">' + esc(code) + '</div></div>' +
-      '<button class="btn btn-sm" data-action="copy-code" data-code="' + esc(code) + '">📋 Copy</button></div>';
+      '<button class="btn btn-sm" data-action="copy-code" data-code="' + esc(code) + '">' + ico('copy') + ' Copy</button></div>';
   }
   function emptyNoClass() {
-    return '<div class="empty"><div class="empty-ico">🏫</div><h3>No class yet</h3>' +
-      '<p>Create a class to get a code. Learners type this code in the ReaDo game so their progress appears here.</p>' +
-      '<button class="btn btn-primary" data-action="new-class">＋ Create a class</button></div>';
+    return '<div class="empty"><h3>No class yet</h3>' +
+      '<p>Create a class to generate a code. Learners enter this code in the ReaDo game so their progress appears here.</p>' +
+      '<button class="btn btn-primary" data-action="new-class">' + ico('plus') + ' Create a class</button></div>';
   }
   function joinSteps(code) {
     return '<ol class="steps">' +
       '<li><div>Write this code on the board:<br><span class="big-code">' + esc(code || '------') + '</span></div></li>' +
-      '<li><div>Learners open <b>ReaDo</b>, type their <b>first name</b> and the <b>class code</b>, then tap <b>Save and Play</b>.</div></li>' +
-      '<li><div>As they play, their progress shows up here by itself. This page checks for new answers every minute (or tap ⟳).</div></li>' +
+      '<li><div>Learners open <b>ReaDo</b>, enter their <b>first name</b> and the <b>class code</b>, then select <b>Save and Play</b>.</div></li>' +
+      '<li><div>As they play, progress appears here automatically. This page checks for updates every minute (or click Refresh).</div></li>' +
       '</ol>' +
-      '<div class="note">📶 No internet in class? That is okay. The game saves answers on the phone and sends them the next time it is online.</div>';
+      '<div class="note"><b>Offline support:</b> If there is no internet in class, the game saves answers locally on the device and uploads them the next time it connects.</div>';
   }
   function behaviorBlock(counts) {
     const total = A.PROFILE_ORDER.reduce(function (t, p) { return t + (counts[p] || 0); }, 0);
-    if (!total) return '<div class="empty-mini">No answers yet.</div>';
+    if (!total) return '<div class="empty-mini">No answers recorded yet.</div>';
     const segs = A.PROFILE_ORDER.map(function (p) {
       const n = counts[p] || 0;
       return n ? '<div class="seg-fill" style="width:' + (100 * n / total) + '%;background:' + A.PROFILES[p].color + '" title="' + esc(A.PROFILES[p].label) + ': ' + n + '"></div>' : '';
@@ -367,7 +397,7 @@
     const legend = A.PROFILE_ORDER.map(function (p) {
       const n = counts[p] || 0;
       const m = A.PROFILES[p];
-      return '<li><span class="dot" style="background:' + m.color + '"></span><div><b>' + m.emoji + ' ' + esc(m.label) + '</b> ' +
+      return '<li>' + statusDot(m.color) + '<div><b>' + esc(m.label) + '</b> ' +
         '<span class="muted">' + n + ' (' + Math.round(100 * n / total) + '%)</span><div class="muted small">' + esc(m.tip) + '</div></div></li>';
     }).join('');
     return '<div class="stack-bar" role="img" aria-label="Reading behavior breakdown">' + segs + '</div><ul class="legend">' + legend + '</ul>';
@@ -408,22 +438,22 @@
     if (!cls) { el.innerHTML = emptyNoClass(); return; }
     const d = state.data;
     const sum = d.summary;
-    let html = '<div class="hello"><div><h1>' + greet() + ', ' + esc(teacherName()) + '!</h1>' +
-      '<p class="muted">' + esc(cls.name) + ' · Updated ' + (state.lastUpdated ? ago(state.lastUpdated) : '…') + '</p></div>' + codeChip(cls.code) + '</div>';
+    let html = '<div class="hello"><div><h1>' + greet() + ', ' + esc(teacherName()) + '</h1>' +
+      '<p class="muted">' + esc(cls.name) + ' &middot; Updated ' + (state.lastUpdated ? ago(state.lastUpdated) : '...') + '</p></div>' + codeChip(cls.code) + '</div>';
 
     if (!d.students.length) {
-      el.innerHTML = html + '<section class="card"><div class="card-head"><h2>⏳ Waiting for learners…</h2></div>' + joinSteps(cls.code) + '</section>';
+      el.innerHTML = html + '<section class="card"><div class="card-head"><h2>Waiting for learners</h2></div>' + joinSteps(cls.code) + '</section>';
       return;
     }
 
-    function stat(ico, val, lbl, tip, cls2) {
-      return '<div class="stat ' + (cls2 || '') + '" title="' + esc(tip) + '"><div class="stat-ico">' + ico + '</div><div><div class="stat-val">' + val + '</div><div class="stat-lbl">' + lbl + '</div></div></div>';
+    function stat(iconName, val, lbl, tip, cls2) {
+      return '<div class="stat ' + (cls2 || '') + '" title="' + esc(tip) + '"><div class="stat-ico">' + ico(iconName) + '</div><div><div class="stat-val">' + val + '</div><div class="stat-lbl">' + lbl + '</div></div></div>';
     }
     html += '<div class="stats">' +
-      stat('👧', sum.total, 'Learners', 'Learners who joined this class in the game.') +
-      stat('📅', sum.activeWeek, 'Played this week', 'Learners who answered at least one question in the last 7 days.') +
-      stat('🎯', pct(sum.avgScore), 'Average score', 'Average percent of correct answers.') +
-      stat('🆘', sum.help, 'Need help', 'Learners who need your attention now.', sum.help ? 'bad' : 'good') +
+      stat('users', sum.total, 'Learners', 'Learners who joined this class in the game.') +
+      stat('calendar', sum.activeWeek, 'Played this week', 'Learners who answered at least one question in the last 7 days.') +
+      stat('target', pct(sum.avgScore), 'Average score', 'Average percent of correct answers.') +
+      stat('alert', sum.help, 'Need help', 'Learners who need your attention now.', sum.help ? 'bad' : 'good') +
       '</div>';
 
     const attention = d.students.filter(function (s) { return s.status === 'help' || s.status === 'watch'; }).sort(byAttention);
@@ -432,10 +462,10 @@
       ? '<ul class="row-list">' + shown.map(function (s) {
           return '<li><button class="row-btn" data-action="open-student" data-id="' + esc(s.id) + '">' + avatar(s, 'sm') +
             '<div class="row-main"><div class="row-title">' + esc(s.name) + ' ' + statusChip(s.status) + '</div>' +
-            '<div class="row-sub">' + esc(s.reasons[0]) + '</div></div><span class="chev">›</span></button></li>';
+            '<div class="row-sub">' + esc(s.reasons[0]) + '</div></div><span class="chev">&rsaquo;</span></button></li>';
         }).join('') + '</ul>' +
         (attention.length > shown.length ? '<button class="btn btn-sm btn-block" style="margin-top:10px" data-action="show-status" data-status="help">See all ' + attention.length + ' learners</button>' : '')
-      : '<div class="empty-mini">🎉 Everyone is on track right now!</div>';
+      : '<div class="empty-mini">All learners are currently on track.</div>';
 
     const total = d.students.length;
     const modulesHtml = d.modules.map(function (m) {
@@ -443,16 +473,16 @@
         '<span class="muted">' + m.completed + ' of ' + total + ' finished</span></div>' +
         '<div class="bar"><div class="bar-fill good" style="width:' + (100 * m.completed / total) + '%"></div>' +
         '<div class="bar-fill info" style="width:' + (100 * m.inProgress / total) + '%"></div></div>' +
-        '<div class="mod-sub muted">' + esc(m.topic) + (m.inProgress ? ' · ' + m.inProgress + ' still playing' : '') + '</div></div>';
+        '<div class="mod-sub muted">' + esc(m.topic) + (m.inProgress ? ' &middot; ' + m.inProgress + ' in progress' : '') + '</div></div>';
     }).join('') +
-      '<div class="legend-inline"><span><span class="dot" style="background:var(--good)"></span> Finished</span><span><span class="dot" style="background:var(--info-bar)"></span> Still playing</span></div>';
+      '<div class="legend-inline"><span><span class="dot" style="background:var(--good)"></span> Finished</span><span><span class="dot" style="background:var(--info-bar)"></span> In progress</span></div>';
 
     html += '<div class="grid-2">' +
-      '<section class="card"><div class="card-head"><h2>🙋 Who needs you today</h2>' + helpBtn('status') + '</div>' + attentionHtml + '</section>' +
-      '<section class="card"><div class="card-head"><h2>🗺️ Level progress</h2></div>' + modulesHtml + '</section>' +
+      '<section class="card"><div class="card-head"><h2>Who needs attention today</h2>' + helpBtn('status') + '</div>' + attentionHtml + '</section>' +
+      '<section class="card"><div class="card-head"><h2>Level progress</h2></div>' + modulesHtml + '</section>' +
       '</div><div class="grid-2">' +
-      '<section class="card"><div class="card-head"><h2>🤖 How the class is reading</h2>' + helpBtn('behavior') + '</div>' + behaviorBlock(d.profileTotals) + '</section>' +
-      '<section class="card"><div class="card-head"><h2>🕒 Recent activity</h2></div>' + recentList(d.recent) + '</section>' +
+      '<section class="card"><div class="card-head"><h2>How the class is reading</h2>' + helpBtn('behavior') + '</div>' + behaviorBlock(d.profileTotals) + '</section>' +
+      '<section class="card"><div class="card-head"><h2>Recent activity</h2></div>' + recentList(d.recent) + '</section>' +
       '</div>';
     el.innerHTML = html;
   }
@@ -460,15 +490,15 @@
   function eventText(it) {
     const where = A.moduleName(it.module);
     switch (it.event) {
-      case 'joined': return 'joined the class 👋';
-      case 'level_complete': return 'finished ' + where + ' 🎉';
-      case 'level_failed': return 'lost all hearts in ' + where + ' and is trying again';
-      default: return it.ok ? 'answered correctly in ' + where + ' ✅'
-        : 'answered wrong in ' + where + (it.profile === 'Rushing' ? ' (too fast)' : '');
+      case 'joined': return 'joined the class';
+      case 'level_complete': return 'finished ' + where;
+      case 'level_failed': return 'lost all hearts in ' + where + ' and restarted';
+      default: return it.ok ? 'answered correctly in ' + where
+        : 'answered incorrectly in ' + where + (it.profile === 'Rushing' ? ' (too fast)' : '');
     }
   }
   function recentList(items) {
-    if (!items.length) return '<div class="empty-mini">No activity yet.</div>';
+    if (!items.length) return '<div class="empty-mini">No activity recorded yet.</div>';
     return '<ul class="row-list">' + items.map(function (it) {
       const s = findStudent(it.sid);
       return '<li><button class="row-btn" data-action="open-student" data-id="' + esc(it.sid) + '">' + (s ? avatar(s, 'sm') : '') +
@@ -483,9 +513,9 @@
     if (!currentClass()) { el.innerHTML = emptyNoClass(); delete el.dataset.built; return; }
     if (!el.dataset.built) {
       el.innerHTML =
-        '<div class="page-head"><h1>Learners</h1><button class="btn btn-sm" data-action="export-class">⬇ Download list (CSV)</button></div>' +
+        '<div class="page-head"><h1>Learners</h1><button class="btn btn-sm" data-action="export-class">' + ico('download') + ' Download list (CSV)</button></div>' +
         '<div class="toolbar">' +
-          '<label class="search"><span aria-hidden="true">🔍</span><input id="student-search" type="search" placeholder="Search a name…" autocomplete="off" aria-label="Search a learner"></label>' +
+          '<label class="search">' + ico('search') + '<input id="student-search" type="search" placeholder="Search a name..." autocomplete="off" aria-label="Search a learner"></label>' +
           '<select id="student-sort" aria-label="Sort learners">' +
             '<option value="attention">Sort: Needs help first</option>' +
             '<option value="name">Sort: Name (A to Z)</option>' +
@@ -508,9 +538,16 @@
     const box = $('#status-chips');
     if (!box) return;
     const sum = state.data.summary;
-    const chips = [['all', 'All', sum.total], ['help', '🔴 Needs help', sum.help], ['watch', '🟡 Keep an eye', sum.watch], ['good', '🟢 On track', sum.good], ['new', '⚪ Not started', sum.notStarted]];
+    const chips = [
+      ['all', 'All', sum.total, null],
+      ['help', 'Needs help', sum.help, 'var(--bad)'],
+      ['watch', 'Keep an eye', sum.watch, 'var(--warn)'],
+      ['good', 'On track', sum.good, 'var(--good)'],
+      ['new', 'Not started', sum.notStarted, 'var(--muted)']
+    ];
     box.innerHTML = chips.map(function (c) {
-      return '<button class="filter-chip' + (state.filter.status === c[0] ? ' active' : '') + '" data-action="filter-status" data-status="' + c[0] + '">' + c[1] + ' (' + c[2] + ')</button>';
+      const dot = c[3] ? statusDot(c[3]) + ' ' : '';
+      return '<button class="filter-chip' + (state.filter.status === c[0] ? ' active' : '') + '" data-action="filter-status" data-status="' + c[0] + '">' + dot + c[1] + ' (' + c[2] + ')</button>';
     }).join('');
   }
 
@@ -531,11 +568,11 @@
     list = list.slice().sort(sorters[state.filter.sort] || byAttention);
 
     if (!state.data.students.length) {
-      grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><div class="empty-ico">👧</div><h3>No learners yet</h3>' + joinSteps(state.code) + '</div>';
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><h3>No learners yet</h3>' + joinSteps(state.code) + '</div>';
       return;
     }
     if (!list.length) {
-      grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><div class="empty-ico">🔍</div><h3>No learners match</h3><p>Try another name or tap "All".</p></div>';
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><h3>No matching learners</h3><p>Try another name or select "All".</p></div>';
       return;
     }
     grid.innerHTML = list.map(function (s) {
@@ -545,7 +582,7 @@
         '<div class="sc-name">' + esc(s.name) + '</div>' +
         '<div class="sc-sub">Last played ' + ago(s.lastActive) + '</div>' +
         '<div class="progress" title="Game progress"><div class="progress-fill bar-fill ' + barCls + '" style="width:' + s.progress + '%"></div><span>' + s.progress + '% done</span></div>' +
-        '<div class="sc-meta"><span title="Score">🎯 ' + pct(s.accuracy) + '</span><span title="Levels finished">🏁 ' + s.levelsDone + '/' + CFG.TOTAL_MODULES + '</span></div>' +
+        '<div class="sc-meta"><span>Score: ' + pct(s.accuracy) + '</span><span>Levels: ' + s.levelsDone + '/' + CFG.TOTAL_MODULES + '</span></div>' +
         '</button>';
     }).join('');
   }
@@ -558,16 +595,16 @@
     let html = '<div class="page-head"><h1>Questions</h1>' + helpBtn('questions') + '</div>' +
       '<p class="muted">The <b>hardest questions are at the top</b>. Use this to decide what to re-teach in class.</p>';
     if (!qs.length) {
-      el.innerHTML = html + '<div class="empty"><div class="empty-ico">📝</div><h3>No answers yet</h3><p>When learners answer questions in the game, you will see which ones are hardest.</p></div>';
+      el.innerHTML = html + '<div class="empty"><h3>No answers yet</h3><p>When learners answer questions in the game, you will see which ones are hardest.</p></div>';
       return;
     }
     html += '<div class="q-list">' + qs.map(function (q) {
       const c = scoreClass(q.firstTry);
-      return '<div class="q-item"><div class="q-top"><span class="chip chip-info">Level ' + q.module + ' · ' + esc(A.moduleName(q.module)) + ' · Q' + (q.chunk + 1) + '</span>' +
+      return '<div class="q-item"><div class="q-top"><span class="chip chip-info">Level ' + q.module + ' &middot; ' + esc(A.moduleName(q.module)) + ' &middot; Q' + (q.chunk + 1) + '</span>' +
         '<span class="q-score ' + c + '">' + pct(q.firstTry) + ' right on first try</span></div>' +
         '<div class="q-text">' + esc(q.text || 'Question ' + (q.chunk + 1)) + '</div>' +
         '<div class="bar"><div class="bar-fill ' + c + '" style="width:' + Math.round(100 * q.firstTry) + '%"></div></div>' +
-        '<div class="q-meta muted">' + q.learners + ' learner' + (q.learners === 1 ? '' : 's') + ' · ' + q.attempts + ' tries in total · average ' + fmtTime(q.avgTime) + ' to answer</div></div>';
+        '<div class="q-meta muted">' + q.learners + ' learner' + (q.learners === 1 ? '' : 's') + ' &middot; ' + q.attempts + ' tries in total &middot; average ' + fmtTime(q.avgTime) + ' to answer</div></div>';
     }).join('') + '</div>';
     el.innerHTML = html;
   }
@@ -581,17 +618,17 @@
       return '<div class="class-card' + (isCur ? ' current' : '') + '"><div>' +
         '<div class="cc-name">' + esc(c.name) + (isCur ? ' <span class="chip chip-info">Open now</span>' : '') + '</div>' +
         '<div class="cc-code">' + esc(c.code) + '</div>' +
-        '<div class="muted small">Created ' + new Date(c.created_at).toLocaleDateString() + (isCur ? ' · ' + state.data.students.length + ' learners' : '') + '</div></div>' +
+        '<div class="muted small">Created ' + new Date(c.created_at).toLocaleDateString() + (isCur ? ' &middot; ' + state.data.students.length + ' learners' : '') + '</div></div>' +
         '<div class="cc-actions">' +
           (isCur ? '' : '<button class="btn btn-sm btn-primary" data-action="open-class" data-code="' + esc(c.code) + '">Open</button>') +
-          '<button class="btn btn-sm" data-action="copy-code" data-code="' + esc(c.code) + '">📋 Copy code</button>' +
-          '<button class="btn btn-sm btn-danger-ghost" data-action="delete-class" data-code="' + esc(c.code) + '">🗑 Delete</button>' +
+          '<button class="btn btn-sm" data-action="copy-code" data-code="' + esc(c.code) + '">' + ico('copy') + ' Copy code</button>' +
+          '<button class="btn btn-sm btn-danger-ghost" data-action="delete-class" data-code="' + esc(c.code) + '">' + ico('trash') + ' Delete</button>' +
         '</div></div>';
     }).join('') : emptyNoClass();
 
     let account;
     if (demo) {
-      account = '<p class="muted">You are using the <b>demo</b>. The learners here are not real and nothing is saved.</p>' +
+      account = '<p class="muted">You are using the <b>demo</b>. The learners here are sample records and nothing is saved.</p>' +
         '<button class="btn btn-primary btn-block" data-action="exit-demo">Exit demo and connect my class</button>';
     } else {
       const s = state.source ? state.source.settings : null;
@@ -599,17 +636,17 @@
       try { host = s ? new URL(s.url).host : ''; } catch (e) { host = s ? s.url : ''; }
       account = '<div class="kv"><span><b>Name:</b> ' + esc(teacherName()) + '</span><span><b>Email:</b> ' + esc(state.user && state.user.email) + '</span>' +
         '<span class="muted small">Database: ' + esc(host) + '</span></div>' +
-        '<div class="cc-actions"><button class="btn btn-sm" data-action="sign-out">🚪 Sign out</button>' +
-        (s && !s.fromFile ? '<button class="btn btn-sm" data-action="db-reset">🔌 Change database</button>' : '') + '</div>';
+        '<div class="cc-actions"><button class="btn btn-sm" data-action="sign-out">' + ico('logout') + ' Sign out</button>' +
+        (s && !s.fromFile ? '<button class="btn btn-sm" data-action="db-reset">Change database</button>' : '') + '</div>';
     }
 
-    el.innerHTML = '<div class="page-head"><h1>My classes</h1><button class="btn btn-primary btn-sm" data-action="new-class">＋ New class</button></div>' +
+    el.innerHTML = '<div class="page-head"><h1>My classes</h1><button class="btn btn-primary btn-sm" data-action="new-class">' + ico('plus') + ' New class</button></div>' +
       '<div class="class-list">' + list + '</div>' +
       '<div class="grid-2">' +
-        '<section class="card"><h2>📲 How learners join</h2>' + joinSteps(state.code) + '</section>' +
-        '<section class="card"><h2>👤 My account</h2>' + account +
-          (state.code ? '<div class="note">⬇ <button class="link" data-action="export-raw">Download every answer in this class (CSV)</button> for your records or for Excel.</div>' : '') +
-          '<div class="note">🔒 <b>Privacy:</b> the game only sends a first name or nickname, never a full name, photo, or location. You can remove a learner\'s data at any time from their profile.</div>' +
+        '<section class="card"><h2>How learners join</h2>' + joinSteps(state.code) + '</section>' +
+        '<section class="card"><h2>Account &amp; data</h2>' + account +
+          (state.code ? '<div class="note"><button class="link" data-action="export-raw">Download every answer in this class (CSV)</button> for your records or Excel.</div>' : '') +
+          '<div class="note"><b>Privacy:</b> The game only sends a first name or nickname, never a full name, photo, or location. You can remove a learner\'s data at any time from their profile.</div>' +
         '</section>' +
       '</div>';
   }
@@ -626,22 +663,22 @@
     let levels = '';
     for (let m = 1; m <= CFG.TOTAL_MODULES; m++) {
       const mi = s.modules[m];
-      let ico = '⏳', text = 'Not started yet';
+      let iconHtml = ico('clock'), text = 'Not started yet';
       if (mi && mi.completed) {
-        ico = '✅'; text = 'Finished' + (mi.bestHearts != null ? ' with ' + mi.bestHearts + ' of 3 hearts left' : '');
+        iconHtml = ico('check'); text = 'Finished' + (mi.bestHearts != null ? ' with ' + mi.bestHearts + ' of 3 hearts left' : '');
       } else if (mi && mi.answers > 0) {
-        ico = '▶️'; text = 'Playing now · ' + Math.min(mi.passed.size, CFG.QUESTIONS_PER_MODULE) + ' of ' + CFG.QUESTIONS_PER_MODULE + ' questions passed';
+        iconHtml = ico('play'); text = 'In progress &middot; ' + Math.min(mi.passed.size, CFG.QUESTIONS_PER_MODULE) + ' of ' + CFG.QUESTIONS_PER_MODULE + ' questions passed';
       }
-      if (mi && mi.failed) text += ' · lost all hearts ' + mi.failed + (mi.failed === 1 ? ' time' : ' times');
-      levels += '<li><span class="level-ico">' + ico + '</span><div class="row-main"><b>Level ' + m + ': ' + esc(A.moduleName(m)) + '</b><div class="row-sub">' + esc(text) + '</div></div></li>';
+      if (mi && mi.failed) text += ' &middot; lost all hearts ' + mi.failed + (mi.failed === 1 ? ' time' : ' times');
+      levels += '<li><span class="level-ico">' + iconHtml + '</span><div class="row-main"><b>Level ' + m + ': ' + esc(A.moduleName(m)) + '</b><div class="row-sub">' + text + '</div></div></li>';
     }
 
     const hist = s.history.slice(0, 25);
     const histHtml = hist.length ? '<ul class="hist-list">' + hist.map(function (h) {
-      return '<li><span aria-hidden="true">' + (h.ok ? '✅' : '❌') + '</span><div class="row-main"><div class="hist-q">' + esc(h.question || 'Question ' + (h.chunk + 1)) + '</div>' +
-        '<div class="row-sub">Level ' + h.module + ' · Q' + (h.chunk + 1) + ' · ' + fmtTime(h.time) + (h.profile ? ' · ' + profileChip(h.profile) : '') + ' · ' + ago(h.at) + '</div></div></li>';
-    }).join('') + '</ul>' + (s.history.length > hist.length ? '<p class="muted small center">Showing the latest ' + hist.length + ' of ' + s.history.length + ' answers. Download the file to see all.</p>' : '')
-      : '<div class="empty-mini">No answers yet.</div>';
+      return '<li><span class="hist-ico" aria-hidden="true">' + (h.ok ? ico('check') : ico('x')) + '</span><div class="row-main"><div class="hist-q">' + esc(h.question || 'Question ' + (h.chunk + 1)) + '</div>' +
+        '<div class="row-sub">Level ' + h.module + ' &middot; Q' + (h.chunk + 1) + ' &middot; ' + fmtTime(h.time) + (h.profile ? ' &middot; ' + profileChip(h.profile) : '') + ' &middot; ' + ago(h.at) + '</div></div></li>';
+    }).join('') + '</ul>' + (s.history.length > hist.length ? '<p class="muted small center">Showing the latest ' + hist.length + ' of ' + s.history.length + ' answers. Download the CSV file to see all.</p>' : '')
+      : '<div class="empty-mini">No answers recorded yet.</div>';
 
     openModal(
       '<div class="sd-head">' + avatar(s, 'xl') + '<div><h2>' + esc(s.name) + '</h2><div class="sd-tags">' + statusChip(s.status) +
@@ -652,11 +689,11 @@
         mini(pct(s.accuracy), 'Overall score') + mini(s.progress + '%', 'Game progress') + mini(s.answers, 'Questions answered') +
         mini(s.answers ? fmtTime(s.avgTime) : '—', 'Average time to answer') + mini(s.levelsDone + '/' + CFG.TOTAL_MODULES, 'Levels finished') + mini(s.failed, 'Times lost all hearts') +
       '</div>' +
-      '<h3 class="sec">🗺️ Levels</h3><ul class="level-list">' + levels + '</ul>' +
-      '<h3 class="sec"><span>🤖 Reading behavior</span>' + helpBtn('behavior') + '</h3>' + behaviorBlock(s.profiles) +
-      '<h3 class="sec">📝 Latest answers</h3>' + histHtml +
-      '<div class="sd-actions"><button class="btn" data-action="export-student" data-id="' + esc(s.id) + '">⬇ Download this learner\'s answers</button>' +
-        '<button class="btn btn-danger-ghost" data-action="remove-student" data-id="' + esc(s.id) + '">🗑 Remove learner</button></div>'
+      '<h3 class="sec">Levels</h3><ul class="level-list">' + levels + '</ul>' +
+      '<h3 class="sec"><span>Reading behavior</span>' + helpBtn('behavior') + '</h3>' + behaviorBlock(s.profiles) +
+      '<h3 class="sec">Latest answers</h3>' + histHtml +
+      '<div class="sd-actions"><button class="btn" data-action="export-student" data-id="' + esc(s.id) + '">' + ico('download') + ' Download learner\'s answers</button>' +
+        '<button class="btn btn-danger-ghost" data-action="remove-student" data-id="' + esc(s.id) + '">' + ico('trash') + ' Remove learner</button></div>'
     );
   }
 
@@ -686,35 +723,37 @@
   }
 
   function openHelp(topic) {
-    const behaviorList = A.PROFILE_ORDER.map(function (p) { const m = A.PROFILES[p]; return '<li><b>' + m.emoji + ' ' + esc(m.label) + '</b> - ' + esc(m.tip) + '</li>'; }).join('');
+    const behaviorList = A.PROFILE_ORDER.map(function (p) {
+      const m = A.PROFILES[p];
+      return '<li>' + statusDot(m.color) + ' <b>' + esc(m.label) + '</b> &mdash; ' + esc(m.tip) + '</li>';
+    }).join('');
     const topics = {
-      guide: ['📘 How to use this dashboard',
-        '<ol><li>Go to <b>Classes</b> and tap <b>New class</b>. You will get a 6-letter <b>class code</b>.</li>' +
-        '<li>Write the code on the board. Learners type their first name and the code in the ReaDo game.</li>' +
+      guide: ['How to use this dashboard',
+        '<ol><li>Go to <b>Classes</b> and select <b>New class</b> to generate a 6-character <b>class code</b>.</li>' +
+        '<li>Share the code with your learners. They enter their first name and class code in the ReaDo game.</li>' +
         '<li>As learners play, their answers appear here automatically.</li></ol>' +
-        '<p><b>What each tab shows</b></p><ul>' +
-        '<li>🏠 <b>Overview</b> - who needs help today, level progress, and recent activity.</li>' +
-        '<li>👧 <b>Learners</b> - every learner\'s progress. Tap a learner to see details and tips.</li>' +
-        '<li>📝 <b>Questions</b> - which questions are hardest for the class.</li>' +
-        '<li>🏫 <b>Classes</b> - create classes, copy codes, download data, sign out.</li></ul>' +
-        '<p><b>Colors</b>: 🔴 Needs help · 🟡 Keep an eye · 🟢 On track · ⚪ Not started</p>' +
-        '<p class="muted">Tip: on a phone, tap the browser menu and choose <b>Add to Home screen</b> to open the dashboard like an app.</p>'],
-      status: ['🚦 How learners are grouped',
-        '<p>The dashboard looks at each learner\'s <b>last 15 answers</b>:</p><ul>' +
-        '<li>🔴 <b>Needs help</b> - gets fewer than half right, <b>or</b> answers too fast in 4 out of 10 answers, <b>or</b> has not played for 7 days.</li>' +
-        '<li>🟡 <b>Keep an eye</b> - score below 70%, often needs hints, or sometimes answers too fast.</li>' +
-        '<li>🟢 <b>On track</b> - reads carefully and answers correctly.</li>' +
-        '<li>⚪ <b>Not started</b> - joined the class but has not answered yet.</li></ul>' +
-        '<p class="muted">These are suggestions to help you decide who to check on. Your own judgment as the teacher always comes first.</p>'],
-      behavior: ['🤖 What "reading behavior" means',
-        '<p>Every time a learner answers, the game\'s machine learning engine checks <b>how long they took</b> and <b>whether the answer was right</b>, then labels the answer:</p>' +
+        '<p><b>Sections</b></p><ul>' +
+        '<li><b>Overview</b> &mdash; learners needing attention, level progress, and recent activity.</li>' +
+        '<li><b>Learners</b> &mdash; individual progress cards. Select any learner for details and recommendations.</li>' +
+        '<li><b>Questions</b> &mdash; hardest questions ranked first to guide classroom review.</li>' +
+        '<li><b>Classes</b> &mdash; manage classes, copy codes, download CSV reports, and account settings.</li></ul>' +
+        '<p class="muted">Tip: On a phone, open your browser menu and select <b>Add to Home screen</b> to use the dashboard like an app.</p>'],
+      status: ['How learners are grouped',
+        '<p>The dashboard evaluates each learner\'s <b>last 15 answers</b>:</p><ul>' +
+        '<li><b>Needs help</b> &mdash; fewer than half correct, answering too fast in 40%+ of recent items, or inactive for 7+ days.</li>' +
+        '<li><b>Keep an eye</b> &mdash; score below 70%, frequent hint usage, or occasional rushing.</li>' +
+        '<li><b>On track</b> &mdash; reading carefully and answering accurately.</li>' +
+        '<li><b>Not started</b> &mdash; joined the class but has not answered any questions yet.</li></ul>' +
+        '<p class="muted">These indicators are decision aids. Your professional judgment as the teacher always comes first.</p>'],
+      behavior: ['What "reading behavior" means',
+        '<p>After every answer, the game\'s machine learning engine evaluates <b>response time</b>, <b>accuracy</b>, and <b>remaining hearts</b> to classify the attempt:</p>' +
         '<ul>' + behaviorList + '</ul>' +
-        '<p><b>How does the game decide?</b> It uses <b>K-Means clustering</b>, a machine learning method that sorts answer times into groups ("too fast", "careful", "slow"). The groups keep adjusting as the learner plays, so the game learns each learner\'s normal reading speed.</p>' +
-        '<p class="muted">The game also reacts right away: rushing learners get a short "Time Bind" pause to re-read, and struggling learners get a simpler hint.</p>'],
-      questions: ['📝 About the Questions tab',
-        '<ul><li><b>Right on first try</b> - out of all learners who answered this question, how many got it right the first time.</li>' +
-        '<li>Questions below 50% (red) are a good topic to re-teach to the whole class.</li>' +
-        '<li><b>Average time</b> - very long times can mean the story or words are hard.</li></ul>']
+        '<p><b>How it works:</b> The game uses <b>online K-Means clustering</b> to adaptively group reading speeds ("too fast", "careful", "slow") to each learner\'s pace.</p>' +
+        '<p class="muted">In-game interventions respond immediately: rushing triggers a short "Time Bind" review pause, and struggling reveals a simplified hint.</p>'],
+      questions: ['About the Questions tab',
+        '<ul><li><b>Right on first try</b> &mdash; percentage of learners who answered the question correctly on their first attempt.</li>' +
+        '<li>Questions below 50% (highlighted in red) are strong candidates for whole-class review.</li>' +
+        '<li><b>Average time</b> &mdash; unusually long response times may indicate difficult vocabulary or text structure.</li></ul>']
     };
     const t = topics[topic] || topics.guide;
     openModal('<h2>' + t[0] + '</h2><div class="help-body">' + t[1] + '</div><div class="modal-actions"><button class="btn btn-primary" data-action="close-modal">Got it</button></div>');
@@ -724,7 +763,7 @@
   //  Classes: create / delete
   // ------------------------------------------------------------------
   function openNewClass() {
-    openModal('<h2>➕ Create a new class</h2><p class="muted">Each class gets its own code. Learners type this code in the game to join.</p>' +
+    openModal('<h2>Create a new class</h2><p class="muted">Each class gets its own code. Learners enter this code in the game to join.</p>' +
       '<form id="new-class-form" class="form"><label>Class name<input name="name" required maxlength="60" placeholder="e.g. Grade 4 - Rizal"></label>' +
       '<p class="form-msg form-error" id="new-class-error" hidden></p>' +
       '<div class="modal-actions"><button type="button" class="btn" data-action="close-modal">Cancel</button><button class="btn btn-primary" type="submit">Create class</button></div></form>');
@@ -735,14 +774,14 @@
     const btn = f.querySelector('button[type="submit"]');
     const name = f.name.value.trim();
     if (!name) return;
-    setBusy(btn, true, 'Creating…');
+    setBusy(btn, true, 'Creating...');
     try {
       const c = await state.source.createClass(name);
       state.lastUpdated = null;
       await loadClasses(c.code);
       switchTab('overview');
-      openModal('<h2>🎉 Class created!</h2><p>Give your learners this code:</p><div class="center"><span class="big-code" style="font-size:2.2rem">' + esc(c.code) + '</span></div>' +
-        joinSteps(c.code) + '<div class="modal-actions"><button class="btn" data-action="copy-code" data-code="' + esc(c.code) + '">📋 Copy code</button><button class="btn btn-primary" data-action="close-modal">Done</button></div>');
+      openModal('<h2>Class created</h2><p>Share this code with your learners:</p><div class="center"><span class="big-code" style="font-size:2.2rem">' + esc(c.code) + '</span></div>' +
+        joinSteps(c.code) + '<div class="modal-actions"><button class="btn" data-action="copy-code" data-code="' + esc(c.code) + '">' + ico('copy') + ' Copy code</button><button class="btn btn-primary" data-action="close-modal">Done</button></div>');
     } catch (err) {
       showMsg('#new-class-error', err.message);
       setBusy(btn, false);
@@ -795,7 +834,7 @@
 
   function csvCell(v) {
     let s = String(v == null ? '' : v);
-    if (/^[=+\-@]/.test(s)) s = "'" + s; // stop spreadsheet formulas
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   function downloadCsv(filename, header, rows) {
