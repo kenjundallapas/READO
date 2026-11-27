@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 Global="*uid://5tpmy0ok7nq4"
 BadgeManager="*uid://cyx0crricgevs"
+ReadoSync="*res://readosync.gd"
 
 [display]
 
