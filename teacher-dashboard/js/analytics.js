@@ -16,32 +16,47 @@ window.ReadoAnalytics = (function () {
 
   // Reading behaviors detected by the game's ML engine (ml_engine.gd)
   const PROFILES = {
-    Mastering:     { emoji: '📖', label: 'Reading carefully',     color: 'var(--good)',   tip: 'Took time to read the story and answered correctly.' },
-    Struggling:    { emoji: '💡', label: 'Needed a hint',         color: 'var(--warn)',   tip: 'Read the story but answered wrong, so the game showed a simpler hint.' },
-    Fatigued:      { emoji: '😴', label: 'Tired or losing focus', color: 'var(--violet)', tip: 'Answered wrong while low on hearts. May be tired or frustrated.' },
-    Lucky_Guesser: { emoji: '🎲', label: 'Lucky guess',           color: 'var(--orange)', tip: 'Answered correctly, but too fast to have really read the story.' },
-    Rushing:       { emoji: '⚡', label: 'Rushing',               color: 'var(--bad)',    tip: 'Answered wrong very quickly. Probably tapped without reading.' }
+    Mastering:     { label: 'Reading carefully',     color: 'var(--good)',   tip: 'Took time to read the story and answered correctly.' },
+    Struggling:    { label: 'Needed a hint',         color: 'var(--warn)',   tip: 'Read the story but answered wrong, so the game showed a simpler hint.' },
+    Fatigued:      { label: 'Tired or losing focus', color: 'var(--violet)', tip: 'Answered wrong while low on hearts. May be tired or frustrated.' },
+    Lucky_Guesser: { label: 'Lucky guess',           color: 'var(--orange)', tip: 'Answered correctly, but too fast to have really read the story.' },
+    Rushing:       { label: 'Rushing',               color: 'var(--bad)',    tip: 'Answered wrong very quickly. Probably tapped without reading.' }
   };
   const PROFILE_ORDER = ['Mastering', 'Struggling', 'Fatigued', 'Lucky_Guesser', 'Rushing'];
 
   const STATUS = {
-    help:  { label: 'Needs help',  icon: '🔴', cls: 'bad',   rank: 0 },
-    watch: { label: 'Keep an eye', icon: '🟡', cls: 'warn',  rank: 1 },
-    new:   { label: 'Not started', icon: '⚪', cls: 'muted', rank: 2 },
-    good:  { label: 'On track',    icon: '🟢', cls: 'good',  rank: 3 }
+    help:  { label: 'Needs help',  color: 'var(--bad)',   cls: 'bad',   rank: 0 },
+    watch: { label: 'Keep an eye', color: 'var(--warn)',  cls: 'warn',  rank: 1 },
+    new:   { label: 'Not started', color: 'var(--muted)', cls: 'muted', rank: 2 },
+    good:  { label: 'On track',    color: 'var(--good)',  cls: 'good',  rank: 3 }
   };
 
-  const AVATARS = ['🦊', '🐼', '🦁', '🐸', '🐧', '🦉', '🐢', '🐙', '🦋', '🐨', '🐯', '🐰', '🐻', '🦄', '🐳', '🐝'];
-  const AVATAR_BG = ['#fde68a', '#bfdbfe', '#bbf7d0', '#fbcfe8', '#ddd6fe', '#fed7aa', '#a5f3fc', '#e9d5ff'];
+  // Subtle professional palette for learner initial avatars (bg + text)
+  const AVATAR_COLORS = [
+    { bg: '#dbeafe', fg: '#1e40af' },
+    { bg: '#dcfce7', fg: '#166534' },
+    { bg: '#fef3c7', fg: '#92400e' },
+    { bg: '#ede9fe', fg: '#5b21b6' },
+    { bg: '#fce7f3', fg: '#9d174d' },
+    { bg: '#e0f2fe', fg: '#075985' },
+    { bg: '#ffedd5', fg: '#9a3412' },
+    { bg: '#e2e8f0', fg: '#334155' }
+  ];
 
   function hash(str) {
     let h = 2166136261;
     for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
     return h >>> 0;
   }
-  function avatarFor(id) {
-    const h = hash(String(id));
-    return { emoji: AVATARS[h % AVATARS.length], bg: AVATAR_BG[(h >>> 8) % AVATAR_BG.length] };
+  function initialsFor(name) {
+    const parts = String(name || 'L').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return 'L';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+  function avatarFor(id, name) {
+    const c = AVATAR_COLORS[hash(String(id)) % AVATAR_COLORS.length];
+    return { initials: initialsFor(name), bg: c.bg, fg: c.fg };
   }
   function moduleName(id) {
     const m = CFG.MODULES[id];
@@ -137,9 +152,10 @@ window.ReadoAnalytics = (function () {
     s.progress = Math.min(100, Math.round(100 * passed / (CFG.TOTAL_MODULES * CFG.QUESTIONS_PER_MODULE)));
     s.daysInactive = s.lastActive ? Math.floor((now - s.lastActive) / DAY) : null;
     s.history.reverse(); // newest first
-    const av = avatarFor(s.id);
-    s.avatar = av.emoji;
+    const av = avatarFor(s.id, s.name);
+    s.initials = av.initials;
     s.bg = av.bg;
+    s.fg = av.fg;
     classify(s);
     return s;
   }
