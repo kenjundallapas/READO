@@ -31,6 +31,10 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
 
+[gui]
+
+theme/custom_font="res://fonts/Lexend-Regular.ttf"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
