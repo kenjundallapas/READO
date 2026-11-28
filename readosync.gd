@@ -207,15 +207,15 @@ func open_profile_setup(parent: Node, allow_later: bool = true) -> void:
 	box.add_theme_constant_override("separation", 16)
 	panel.add_child(box)
 
-	box.add_child(_make_label("Join your class", 44, true))
-	box.add_child(_make_label("Ask your teacher for the class code.", 26, true))
-	box.add_child(_make_label("Your first name or nickname", 28))
+	box.add_child(_make_label("Join your class", 44, true, true))
+	box.add_child(_make_label("Ask your teacher for the class code.", 27, true))
+	box.add_child(_make_label("Your first name or nickname", 30, false, true))
 	var name_edit := _make_line_edit(str(profile["student_name"]), "e.g. Ana", 20)
 	box.add_child(name_edit)
-	box.add_child(_make_label("Class code", 28))
+	box.add_child(_make_label("Class code", 30, false, true))
 	var code_edit := _make_line_edit(str(profile["class_code"]), "e.g. RDO421", 10)
 	box.add_child(code_edit)
-	var status := _make_label("", 24)
+	var status := _make_label("", 26)
 	box.add_child(status)
 
 	var save_btn := _make_button("Save and Play")
@@ -334,12 +334,12 @@ func _close_setup() -> void:
 	_setup_layer = null
 
 
-func _make_label(text: String, font_size: int, centered: bool = false) -> Label:
+func _make_label(text: String, font_size: int, centered: bool = false, bold: bool = false) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if centered else HORIZONTAL_ALIGNMENT_LEFT
-	l.add_theme_font_size_override("font_size", font_size)
+	UIThemeHelper.apply_label_font(l, bold, font_size)
 	l.add_theme_color_override("font_color", Color("#3b2410"))
 	return l
 
@@ -349,7 +349,10 @@ func _make_line_edit(value: String, placeholder: String, max_len: int) -> LineEd
 	e.text = value
 	e.placeholder_text = placeholder
 	e.max_length = max_len
-	e.custom_minimum_size = Vector2(0, 76)
+	e.custom_minimum_size = Vector2(0, 78)
+	var f_reg := UIThemeHelper.get_font_regular()
+	if f_reg:
+		e.add_theme_font_override("font", f_reg)
 	e.add_theme_font_size_override("font_size", 32)
 	return e
 
@@ -357,8 +360,11 @@ func _make_line_edit(value: String, placeholder: String, max_len: int) -> LineEd
 func _make_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 84)
-	b.add_theme_font_size_override("font_size", 30)
+	b.custom_minimum_size = Vector2(0, 86)
+	var f_bold := UIThemeHelper.get_font_bold()
+	if f_bold:
+		b.add_theme_font_override("font", f_bold)
+	b.add_theme_font_size_override("font_size", 32)
 	return b
 
 
