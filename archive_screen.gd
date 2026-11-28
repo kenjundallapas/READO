@@ -64,20 +64,20 @@ func _create_badge_card(info: Dictionary, unlocked: bool) -> PanelContainer:
 
 	var title_lbl := Label.new()
 	title_lbl.text = info["title"]
-	title_lbl.add_theme_font_size_override("font_size", 28)
+	UIThemeHelper.apply_label_font(title_lbl, true, 30)
 	title_lbl.add_theme_color_override("font_color", Color("#221a13") if unlocked else Color("#cbd5e1"))
 	title_row.add_child(title_lbl)
 
 	var status_lbl := Label.new()
 	status_lbl.text = "UNLOCKED" if unlocked else "LOCKED"
-	status_lbl.add_theme_font_size_override("font_size", 18)
+	UIThemeHelper.apply_label_font(status_lbl, true, 20)
 	status_lbl.add_theme_color_override("font_color", Color("#16a34a") if unlocked else Color("#94a3b8"))
 	title_row.add_child(status_lbl)
 
 	var desc_lbl := Label.new()
 	desc_lbl.text = info["desc"]
 	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_lbl.add_theme_font_size_override("font_size", 20)
+	UIThemeHelper.apply_label_font(desc_lbl, false, 23)
 	desc_lbl.add_theme_color_override("font_color", Color("#4a3b2c") if unlocked else Color("#94a3b8"))
 	vbox.add_child(desc_lbl)
 
